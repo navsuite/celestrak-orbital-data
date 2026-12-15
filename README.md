@@ -10,7 +10,10 @@ This repository provides automatically updated orbital data for various satellit
 
 - **TLE Files** (`.tle`): Two-Line Element sets containing orbital parameters
 - **XML Files** (`.xml`): Orbital Mean Elements Messages (OMM) in XML format
-- **Automated Updates**: Data is refreshed every 15 minutes via GitHub Actions
+- **Automated Updates**: one snapshot per UTC day, at `<group>/<year>/<day of year>/<group>.<tle|xml>`
+
+> **Use the XML files.** Since 2026-07-11, newly cataloged objects have 6-digit catalog numbers,
+> which the TLE format cannot carry, so they are missing from the `.tle` files.
 
 ## 📊 Data Sources
 
@@ -18,9 +21,15 @@ All orbital data is sourced from [CelesTrak.org](https://celestrak.org/), a 501(
 
 ## 🔄 Update Schedule
 
-- **Frequency**: Every 15 minutes
-- **Automation**: GitHub Actions workflow
-- **Smart Updates**: Only commits when data actually changes
+- **Snapshot**: each file is downloaded once per UTC day, early in the day; it is not updated later that day
+- **Retries**: a GitHub Actions job runs every 2 hours and fetches only the day's missing files. CelesTrak
+  allows one download per group per 2-hour update, so a group's XML and TLE come from separate runs.
+  Failed runs are retried twice, 15 minutes apart, on a fresh runner.
+- **Usage policy**: requests follow [CelesTrak's usage policy](https://celestrak.org/usage-policy.php):
+  https only, compressed, and all requests stop at the first error
+- **Gaps**: CelesTrak serves only current data, so a day on which every attempt failed stays missing.
+  Files that were empty or held CelesTrak error messages were removed; the `iridium` group ends on
+  2026/104, when CelesTrak stopped publishing it (use `iridium-NEXT`)
 
 ## 📋 File Formats
 
@@ -42,7 +51,7 @@ Browse and download individual files directly from the repository.
 
 ### Clone Repository
 ```bash
-git clone https://github.com/navsuite/celestrak-orbital-data.git
+git clone https://github.com/kozaxo/celestrak-orbital-data.git
 cd celestrak-orbital-data
 ```
 
@@ -50,7 +59,7 @@ cd celestrak-orbital-data
 Use the GitHub API to access files programmatically:
 ```bash
 curl -H "Accept: application/vnd.github.v3.raw" \
-  https://api.github.com/repos/navsuite/celestrak-orbital-data/contents/[filename]
+  https://api.github.com/repos/kozaxo/celestrak-orbital-data/contents/[filename]
 ```
 
 ## 🎯 Use Cases
@@ -87,13 +96,13 @@ print(f"Position: {lat:.4f}°N, {lon:.4f}°E, {alt:.2f} km")
 
 - **Source**: CelesTrak.org - trusted by space professionals worldwide
 - **Accuracy**: Suitable for most tracking and analysis applications
-- **Timeliness**: Updated every 15 minutes to ensure current data
-- **Reliability**: Automated monitoring and error handling
+- **Timeliness**: One snapshot per day
+- **Reliability**: Downloads are validated before they are committed
 
 ## ⚠️ Important Notes
 
 - **Ephemeris Age**: TLE accuracy degrades over time; use recent data for best results
-- **Coordinate System**: Data is in Earth-centered, Earth-fixed (ECEF) coordinates
+- **Coordinate System**: SGP4 propagates these elements to TEME coordinates, not ECEF
 - **Epoch**: Pay attention to the epoch time in TLE data for accuracy
 - **Atmospheric Drag**: LEO satellites experience significant orbital decay
 

@@ -1,0 +1,21 @@
+name: retry-update
+on:
+  workflow_run:
+    workflows: [recurring-update]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    # at most two retries; a re-run gets a new runner, and with it usually a new IP, which helps when
+    # CelesTrak has blocked the old one
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      # CelesTrak asks clients to stop for at least 15 minutes after a server error
+      - run: sleep 900
+      - run: gh run rerun ${{ github.event.workflow_run.id }} --failed --repo ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
