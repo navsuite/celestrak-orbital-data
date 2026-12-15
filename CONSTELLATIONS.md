@@ -1,6 +1,6 @@
 # Constellation Summary
 
-This repository tracks orbital data for the following LEO satellite constellations:
+This repository tracks orbital data for the following satellite constellations (all LEO except Eutelsat):
 
 ## 🌐 Internet & Broadband Constellations
 
@@ -38,11 +38,11 @@ This repository tracks orbital data for the following LEO satellite constellatio
 
 ### Eutelsat
 - **Operator**: Eutelsat Group
-- **Purpose**: Broadband internet (via OneWeb acquisition)
-- **Satellites**: Merged with OneWeb constellation
-- **Orbit**: LEO (~1,200 km altitude)
-- **Status**: ✅ Operational (post-merger)
-- **Notable**: European operator now controlling OneWeb after acquisition
+- **Purpose**: Broadcasting and broadband from geostationary satellites
+- **Satellites**: ~30 (CelesTrak's `eutelsat` group)
+- **Orbit**: GEO (~35,786 km altitude)
+- **Status**: ✅ Operational
+- **Notable**: Eutelsat's LEO fleet is OneWeb, tracked separately as `oneweb`
 
 ## 📞 Voice & Data Communications
 
@@ -59,7 +59,7 @@ This repository tracks orbital data for the following LEO satellite constellatio
 - **Purpose**: Global voice and data communications
 - **Satellites**: 66 active satellites
 - **Orbit**: LEO (~780 km altitude)
-- **Status**: 🔄 Legacy constellation (launched 1997-2002)
+- **Status**: 🔄 Retired; CelesTrak stopped publishing the `iridium` group, so data ends on 2026/104
 - **Notable**: True global coverage including polar regions
 
 ### Globalstar
@@ -91,8 +91,8 @@ This repository tracks orbital data for the following LEO satellite constellatio
 | Orbcomm | 30+ | ~715 km | IoT/M2M | ✅ Operational |
 | Kuiper | 0 | ~590 km | Internet | 🚧 Development |
 | Qianfan | Early | ~1,145 km | Internet | 🚧 Deployment |
-| Eutelsat | 600+ | ~1,200 km | Internet | ✅ Operational |
-| Iridium | 66 | ~780 km | Voice/Data | 🔄 Legacy |
+| Eutelsat | ~30 | GEO | Broadcast/Internet | ✅ Operational |
+| Iridium | 66 | ~780 km | Voice/Data | 🔄 Retired (data ends 2026/104) |
 
 ## 🔄 Operational Status Legend
 - ✅ **Operational**: Fully deployed and providing services
