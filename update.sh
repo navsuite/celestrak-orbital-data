@@ -21,6 +21,14 @@ valid() { # format file
     esac
 }
 
+drop_malformed_tles() { # file
+    # CelesTrak writes some tiny B* values with a 2-digit exponent (-66000-10), making line 1 70
+    # columns, which sgp4 misreads; the record is intact in the XML
+    tr -d '\r' <"$1" | awk 'NR % 3 == 1 { name = $0; next } NR % 3 == 2 { l1 = $0; next }
+        length(l1) == 69 && length($0) == 69 { printf "%s\r\n%s\r\n%s\r\n", name, l1, $0; next }
+        { print "dropped malformed TLE: " name > "/dev/stderr" }' >"$1.clean" && mv "$1.clean" "$1"
+}
+
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
@@ -35,6 +43,7 @@ for group in "${CONSTELLATIONS[@]}"; do
             [ "$wait" = 0 ] || sleep "$wait"
         done
 
+        [ "$code" = 200 ] && [ "$format" = tle ] && drop_malformed_tles "$tmp"
         if [ "$code" = 200 ] && valid "$format" "$tmp"; then
             mkdir -p "$(dirname "$file")"
             cp "$tmp" "$file"
